@@ -1,0 +1,26 @@
+import { prisma } from '@/lib/prisma';
+
+export function findUserByEmail(email: string) {
+  return prisma.user.findUnique({
+    where: { email },
+    select: { id: true, passwordHash: true },
+  });
+}
+
+export function createSession(data: { id: string; userId: number; expiresAt: Date }) {
+  return prisma.session.create({ data });
+}
+
+export function findSession(id: string) {
+  return prisma.session.findUnique({
+    where: { id },
+    select: {
+      expiresAt: true,
+      user: { select: { id: true, name: true, email: true } },
+    },
+  });
+}
+
+export function deleteSession(id: string) {
+  return prisma.session.deleteMany({ where: { id } });
+}
